@@ -82,52 +82,57 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen bg-[#F9FAFB]">
       {/* ── HERO ── */}
-      <section className="bg-navy text-white relative overflow-hidden">
+      <section className="relative overflow-hidden bg-[#0A1428] text-white lg:min-h-[calc(100vh-70px)] lg:flex lg:flex-col lg:justify-center">
+        {/* Background glow effects */}
+        <div className="absolute top-[-10%] left-[-10%] w-[50%] h-[50%] rounded-full bg-teal/20 blur-[120px] pointer-events-none mix-blend-screen" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[50%] h-[50%] rounded-full bg-[#1B2A4A] blur-[120px] pointer-events-none mix-blend-screen" />
+        
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
             backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)",
-            backgroundSize: "22px 22px",
-            opacity: 0.5,
+            backgroundSize: "24px 24px",
+            opacity: 0.6,
           }}
         />
-        <div className="relative z-10 max-w-[1240px] mx-auto px-8 py-[70px] pb-[60px]">
+        
+        <div className="relative z-10 w-full max-w-[1240px] mx-auto px-8 py-[80px] lg:py-[100px]">
           {/* Live dot + eyebrow */}
-          <div className="flex items-center gap-2.5 mb-[22px]">
-            <span
-              className="w-2 h-2 rounded-full bg-orange flex-shrink-0"
-              style={{ boxShadow: "0 0 0 4px rgba(232,89,12,0.22)" }}
-            />
-            <span className="font-manjari text-[12px] font-semibold tracking-[0.13em] uppercase text-[#9FB0CE]">
+          <div className="flex items-center gap-3 mb-[24px]">
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-orange"></span>
+            </span>
+            <span className="font-manjari text-[12.5px] font-bold tracking-[0.15em] uppercase text-[#9FB0CE]">
               {t(strings.home.liveRecord)} · {today}
             </span>
           </div>
 
           <h1
-            className="font-manjari font-bold text-[32px] sm:text-[42px] lg:text-[50px] leading-[1.1] tracking-[-0.02em] text-white"
+            className="font-manjari font-bold text-[36px] sm:text-[46px] lg:text-[56px] leading-[1.05] tracking-[-0.02em] bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-[#9FB0CE] max-w-4xl"
             lang={lang}
           >
             {t(strings.home.heroHeading)}
           </h1>
 
           <p
-            className="font-manjari text-[17px] sm:text-[19px] text-[#C5D0E4] mt-[22px] leading-[1.55]"
+            className="font-manjari text-[18px] sm:text-[20px] text-[#AABBD9] mt-[26px] leading-[1.6] max-w-2xl font-medium"
             lang={lang}
           >
             {t(strings.home.heroSubtext)}
           </p>
 
-          <div className="flex flex-wrap gap-3 mt-8">
+          <div className="flex flex-wrap items-center gap-4 mt-10">
             <Link
               href="/claims"
-              className="inline-flex items-center gap-2 bg-teal hover:bg-teal-dark text-white font-manjari font-semibold text-[14.5px] px-[18px] py-[10px] rounded-[8px] border border-transparent transition-colors"
+              className="inline-flex items-center gap-2 bg-teal hover:bg-teal-dark text-white font-manjari font-bold text-[15px] px-[22px] py-[12px] rounded-[10px] shadow-[0_4px_14px_rgba(45,155,140,0.3)] hover:shadow-[0_6px_20px_rgba(45,155,140,0.4)] hover:-translate-y-0.5 transition-all duration-300"
               lang={lang}
             >
               {t(strings.home.browseCta)}
             </Link>
             <Link
               href="/methodology"
-              className="inline-flex items-center gap-2 bg-transparent text-white font-manjari font-semibold text-[14.5px] px-[18px] py-[10px] rounded-[8px] border border-white/30 hover:border-white/50 transition-colors"
+              className="inline-flex items-center gap-2 bg-white/5 backdrop-blur-sm text-white font-manjari font-bold text-[15px] px-[22px] py-[12px] rounded-[10px] border border-white/10 hover:bg-white/10 hover:border-white/20 transition-all duration-300"
               lang={lang}
             >
               {t(strings.home.howWeVerifyCta)}
@@ -135,10 +140,10 @@ export default async function HomePage() {
           </div>
 
           {/* Stats bar */}
-          <div
-            className="mt-14 grid grid-cols-1 sm:grid-cols-3 overflow-hidden rounded-[10px] bg-white/[0.03]"
-            style={{ border: "1px solid rgba(255,255,255,0.14)" }}
-          >
+          <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 rounded-[16px] bg-[#111A2C]/60 backdrop-blur-md border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.12)] lg:max-w-4xl overflow-hidden relative">
+            {/* Top highlight line for the glassmorphism */}
+            <div className="absolute top-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+            
             {[
               { value: stats.headlines, label: t(strings.home.statHeadlines) },
               { value: stats.claims, label: t(strings.home.statClaims) },
@@ -146,16 +151,20 @@ export default async function HomePage() {
             ].map((stat, i) => (
               <div
                 key={i}
-                className="px-7 py-[26px]"
-                style={{
-                  borderRight: i < 2 ? "1px solid rgba(255,255,255,0.12)" : undefined,
-                  borderBottom: "1px solid rgba(255,255,255,0.12)",
-                }}
+                className="px-8 py-[28px] relative group"
               >
-                <div className="font-manjari font-bold text-[46px] text-white leading-none tabular-nums tracking-[-0.01em]">
+                {/* Subtle hover gradient inside glass card */}
+                <div className="absolute inset-0 bg-gradient-to-b from-white/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+                
+                {i < 2 && (
+                  <div className="hidden sm:block absolute right-0 top-[20%] bottom-[20%] w-[1px] bg-gradient-to-b from-transparent via-white/10 to-transparent" />
+                )}
+                <div className="block sm:hidden absolute bottom-0 left-[20%] right-[20%] h-[1px] bg-gradient-to-r from-transparent via-white/10 to-transparent" />
+                
+                <div className="relative z-10 font-manjari font-bold text-[48px] text-white leading-none tabular-nums tracking-tight">
                   {stat.value.toLocaleString("en-IN")}
                 </div>
-                <div className="font-manjari text-[13px] text-[#9FB0CE] mt-2.5" lang={lang}>
+                <div className="relative z-10 font-manjari font-semibold text-[13px] tracking-[0.05em] uppercase text-[#7385A6] mt-3" lang={lang}>
                   {stat.label}
                 </div>
               </div>

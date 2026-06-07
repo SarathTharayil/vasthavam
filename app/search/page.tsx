@@ -139,7 +139,7 @@ export default async function SearchPage({
                   <VerdictBadge status={c.status} size="sm" />
                   <div className="flex-1 min-w-0">
                     <p className="font-manjari text-[15px] font-semibold text-navy leading-snug line-clamp-2">
-                      {highlight(c.claim_text, q)}
+                      {highlight(c.claim_text)}
                     </p>
                     <div className="flex items-center gap-2 mt-1.5 font-manjari text-[12px] text-[#8794AD]">
                       {c.outlet && (
@@ -180,7 +180,7 @@ export default async function SearchPage({
                   </span>
                   <div className="flex-1 min-w-0">
                     <p className="font-manjari text-[14px] font-semibold text-navy leading-snug line-clamp-2">
-                      {highlight(h.headline_text, q)}
+                      {highlight(h.headline_text)}
                     </p>
                     <div className="flex items-center gap-2 mt-1.5 font-manjari text-[12px] text-[#8794AD]">
                       {h.outlet && (
@@ -202,7 +202,7 @@ export default async function SearchPage({
   );
 }
 
-function highlight(text: string, query: string): string {
+function highlight(text: string): string {
   // Server-side we just return plain text; bold highlighting would need client component
   return text;
 }

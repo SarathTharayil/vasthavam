@@ -44,7 +44,7 @@ export default async function HeadlinesPage({
   const cursor = searchParams.cursor ? decodeCursor(searchParams.cursor) : null;
   if (cursor) query = query.lt("created_at", cursor.createdAt);
 
-  const { data: headlines, count: totalCount } = await query
+  const { data: headlines } = await query
     .order("created_at", { ascending: false })
     .limit(PAGE_SIZE + 1);
 
