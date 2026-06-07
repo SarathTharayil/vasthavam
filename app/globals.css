@@ -1,27 +1,56 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .line-clamp-2 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .line-clamp-3 {
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+}
+
+@layer base {
+  :root {
+    --background: #F9FAFB;
+    --foreground: #1B2A4A;
+    --card: #FFFFFF;
+    --card-foreground: #1B2A4A;
+    --popover: #FFFFFF;
+    --popover-foreground: #1B2A4A;
+    --primary: #0F6B6B;
+    --primary-foreground: #FFFFFF;
+    --secondary: #E6F4F4;
+    --secondary-foreground: #1B2A4A;
+    --muted: #F9FAFB;
+    --muted-foreground: #4A5568;
+    --accent: #E6F4F4;
+    --accent-foreground: #0F6B6B;
+    --destructive: #B82B2B;
+    --border: #D1D9E6;
+    --input: #D1D9E6;
+    --ring: #0F6B6B;
+    --radius: 0.5rem;
+  }
+  * {
+    @apply border-minimal-border;
+  }
+  body {
+    @apply bg-minimal-bg text-minimal-text font-manjari;
+  }
+  html {
+    @apply scroll-smooth;
   }
 }
