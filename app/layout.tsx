@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Noto_Serif, Manjari } from "next/font/google";
+import { Noto_Serif, Manjari } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { LangProvider } from "@/contexts/lang-context";
 import { getLang } from "@/lib/lang";
 
-const playfair = Playfair_Display({
-  subsets: ["latin"],
-  weight: ["400", "700"],
-  variable: "--font-manjari",
-  display: "swap",
-});
+
 
 const notoSerif = Noto_Serif({
   subsets: ["latin"],
@@ -51,7 +46,7 @@ export default function RootLayout({
   return (
     <html
       lang={lang}
-      className={`${playfair.variable} ${notoSerif.variable} ${manjari.variable}`}
+      className={`${notoSerif.variable} ${manjari.variable} font-manjari`}
     >
       <body className="min-h-screen bg-minimal-bg text-minimal-text font-manjari antialiased">
         <LangProvider lang={lang}>

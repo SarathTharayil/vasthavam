@@ -10,10 +10,20 @@ export const dynamic = "force-dynamic";
 
 const PAGE_SIZE = 12;
 
-const STATUS_KEYS: ClaimStatus[] = [
-  "true", "mostly_true", "half_true", "misleading",
-  "false", "unverifiable", "outdated", "pending",
+const VERDICT_KEYS: ClaimStatus[] = [
+  "true", "mostly_true", "half_true", "misleading", "false", "unverifiable", "outdated",
 ];
+
+const VERDICT_COLORS: Record<ClaimStatus, string> = {
+  true: "#1A6B3C",
+  mostly_true: "#0F6B6B",
+  half_true: "#5B7FA6",
+  misleading: "#C4862A",
+  false: "#B82B2B",
+  unverifiable: "#6B7280",
+  outdated: "#8B5CF6",
+  pending: "#9CA3AF",
+};
 
 interface SearchParams {
   status?: string;
@@ -22,291 +32,242 @@ interface SearchParams {
   cursor?: string;
 }
 
-export default async function ClaimsPage({
-  searchParams,
-}: {
-  searchParams: SearchParams;
-}) {
+export default async function ClaimsPage({ searchParams }: { searchParams: SearchParams }) {
   const lang = getLang();
   const t = (s: { ml: string; en: string }) => s[lang];
   const supabase = createServerSupabaseClient();
 
-  const statusOptions: { value: ClaimStatus; label: string }[] = STATUS_KEYS.map((key) => ({
-    value: key,
-    label: t(strings.verdict[key]),
-  }));
+  const { data: outlets } = await supabase
+    .from("outlets")
+    .select("id, name, slug")
+    .order("name");
 
-  const sortOptions = [
-    { value: "newest", label: t(strings.claimsPage.sortNewest) },
-    { value: "oldest", label: t(strings.claimsPage.sortOldest) },
-    { value: "updated", label: t(strings.claimsPage.sortUpdated) },
-  ];
-
-  const selectedStatuses = searchParams.status
-    ? (searchParams.status.split(",") as ClaimStatus[])
-    : STATUS_KEYS.slice();
+  const selectedStatus = (searchParams.status ?? "") as ClaimStatus | "";
   const selectedOutlet = searchParams.outlet ?? "";
   const sort = searchParams.sort ?? "newest";
 
-  // Fetch outlets for filter
-  const { data: outlets } = await supabase
-    .from("outlets")
-    .select("id, name, slug, outlet_type, is_active, created_at, name_malayalam, ownership, ownership_source_url, political_connections, political_connections_source_url, founded_year, editorial_policy_url, logo_url, website_url")
-    .order("name");
+  // Active statuses: if a specific one is chosen use it, otherwise all non-pending
+  const activeStatuses: ClaimStatus[] = selectedStatus
+    ? [selectedStatus]
+    : VERDICT_KEYS;
 
-  // Build query
   let query = supabase
     .from("claims")
-    .select(
-      "*, outlet:outlets(id, name, slug, outlet_type), community_notes(id)"
-    )
-    .in("status", selectedStatuses);
+    .select("*, outlet:outlets(id, name, slug, outlet_type), community_notes(id), headline_claims(headline:headlines(id, headline_text, image_url, url_status))")
+    .in("status", activeStatuses);
 
   if (selectedOutlet) {
     const outlet = (outlets ?? []).find((o) => o.slug === selectedOutlet);
     if (outlet) query = query.eq("outlet_id", outlet.id);
   }
 
-  // Cursor pagination
   const cursor = searchParams.cursor ? decodeCursor(searchParams.cursor) : null;
   if (cursor) {
-    if (sort === "oldest") {
-      query = query.gt("created_at", cursor.createdAt);
-    } else {
-      query = query.lt("created_at", cursor.createdAt);
-    }
+    query = sort === "oldest"
+      ? query.gt("created_at", cursor.createdAt)
+      : query.lt("created_at", cursor.createdAt);
   }
 
-  if (sort === "oldest") {
-    query = query.order("created_at", { ascending: true });
-  } else if (sort === "updated") {
-    query = query.order("updated_at", { ascending: false });
-  } else {
-    query = query.order("created_at", { ascending: false });
-  }
+  if (sort === "oldest") query = query.order("created_at", { ascending: true });
+  else if (sort === "updated") query = query.order("updated_at", { ascending: false });
+  else query = query.order("created_at", { ascending: false });
 
   const { data: claims } = await query.limit(PAGE_SIZE + 1);
 
   const hasMore = (claims?.length ?? 0) > PAGE_SIZE;
-  const displayClaims = ((claims ?? []) as unknown as Claim[]).slice(
-    0,
-    PAGE_SIZE
-  );
+  const displayClaims = ((claims ?? []) as unknown as Claim[]).slice(0, PAGE_SIZE);
 
   const lastClaim = displayClaims[displayClaims.length - 1];
   const nextCursor =
     hasMore && lastClaim
-      ? Buffer.from(
-          JSON.stringify({ createdAt: lastClaim.created_at, id: lastClaim.id })
-        ).toString("base64")
+      ? Buffer.from(JSON.stringify({ createdAt: lastClaim.created_at, id: lastClaim.id })).toString("base64")
       : null;
 
   function buildUrl(params: Record<string, string | undefined>) {
     const p = new URLSearchParams();
     const merged = {
-      status: selectedStatuses.join(","),
+      status: selectedStatus || undefined,
       outlet: selectedOutlet || undefined,
       sort: sort !== "newest" ? sort : undefined,
       ...params,
     };
-    Object.entries(merged).forEach(([k, v]) => {
-      if (v) p.set(k, v);
-    });
-    return `/claims?${p.toString()}`;
+    Object.entries(merged).forEach(([k, v]) => { if (v) p.set(k, v); });
+    const qs = p.toString();
+    return `/claims${qs ? `?${qs}` : ""}`;
   }
 
+  const sortLabels: Record<string, string> = {
+    newest: t(strings.claimsPage.sortNewest),
+    oldest: t(strings.claimsPage.sortOldest),
+    updated: t(strings.claimsPage.sortUpdated),
+  };
+
   return (
-    <div className="min-h-screen bg-bg">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <h1
-          className="mb-8 font-manjari text-3xl font-bold text-navy sm:text-4xl"
-          lang="ml"
-        >
-          {t(strings.claimsPage.pageTitle)}
-        </h1>
+    <div className="min-h-screen bg-[#F9FAFB]">
+      {/* ── PAGE HEADER ── */}
+      <div className="border-b border-[#D1D9E6] bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+          <div className="flex items-center justify-between gap-4">
+            <h1
+              className="font-manjari font-bold text-[22px] sm:text-[26px] tracking-[-0.01em] text-navy"
+              lang={lang}
+            >
+              {t(strings.claimsPage.pageTitle)}
+            </h1>
+            {displayClaims.length > 0 && (
+              <p className="font-manjari text-[13px] text-[#8794AD] flex-shrink-0" lang={lang}>
+                {displayClaims.length}{hasMore ? "+" : ""}{" "}
+                {displayClaims.length === 1
+                  ? t(strings.claimsPage.resultSingular)
+                  : t(strings.claimsPage.resultPlural)}
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
 
-        <div className="flex flex-col gap-8 lg:flex-row">
-          {/* Filters sidebar */}
-          <aside className="w-full lg:w-64 shrink-0">
-            <div className="rounded-lg border border-border bg-white p-5">
-              <h2
-                className="mb-4 font-manjari text-base font-bold text-navy"
-                lang="ml"
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex flex-col md:flex-row gap-8">
+        {/* ── LEFT PANE: FILTERS ── */}
+        <div className="w-full md:w-[240px] flex-shrink-0 space-y-8">
+          
+          {/* Verdict Filter */}
+          <div>
+            <h3 className="font-manjari text-[11px] font-bold tracking-[0.1em] uppercase text-[#8794AD] mb-3">
+              {t(strings.claimsPage.verdictFilter)}
+            </h3>
+            <div className="flex flex-col gap-2">
+              <Link
+                href={buildUrl({ status: undefined, cursor: undefined })}
+                className={`inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-3 py-2 border transition-colors ${
+                  !selectedStatus
+                    ? "bg-navy text-white border-navy"
+                    : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+                }`}
+                lang={lang}
               >
-                {t(strings.claimsPage.filtersHeading)}
-              </h2>
-
-              {/* Status filter */}
-              <div className="mb-5">
-                <h3
-                  className="mb-2 font-manjari text-xs font-semibold uppercase tracking-wide text-slate"
-                  lang="ml"
-                >
-                  {t(strings.claimsPage.verdictFilter)}
-                </h3>
-                <div className="space-y-2">
-                  {statusOptions.map((opt) => {
-                    const isChecked = selectedStatuses.includes(opt.value);
-                    const newStatuses = isChecked
-                      ? selectedStatuses.filter((s) => s !== opt.value)
-                      : [...selectedStatuses, opt.value];
-                    return (
-                      <Link
-                        key={opt.value}
-                        href={buildUrl({
-                          status: newStatuses.join(","),
-                          cursor: undefined,
-                        })}
-                        className="flex items-center gap-2"
-                      >
-                        <span
-                          className={`flex h-4 w-4 items-center justify-center rounded border ${
-                            isChecked
-                              ? "border-teal bg-teal"
-                              : "border-border bg-white"
-                          }`}
-                        >
-                          {isChecked && (
-                            <span className="text-white text-[10px] leading-none">
-                              ✓
-                            </span>
-                          )}
-                        </span>
-                        <span
-                          className="font-manjari text-sm text-navy"
-                          lang="ml"
-                        >
-                          {opt.label}
-                        </span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Outlet filter */}
-              <div className="mb-5">
-                <h3
-                  className="mb-2 font-manjari text-xs font-semibold uppercase tracking-wide text-slate"
-                  lang="ml"
-                >
-                  {t(strings.claimsPage.outletFilter)}
-                </h3>
-                <div className="space-y-1.5">
+                {t(strings.common.all)}
+              </Link>
+              {VERDICT_KEYS.map((key) => {
+                const isActive = selectedStatus === key;
+                const color = VERDICT_COLORS[key];
+                return (
                   <Link
-                    href={buildUrl({ outlet: undefined, cursor: undefined })}
-                    className={`block rounded px-2 py-1 font-manjari text-sm ${
-                      !selectedOutlet
-                        ? "bg-teal-light font-medium text-teal"
-                        : "text-navy hover:bg-bg"
+                    key={key}
+                    href={buildUrl({ status: isActive ? undefined : key, cursor: undefined })}
+                    className={`inline-flex items-center gap-2 font-manjari text-[13px] font-semibold rounded-[8px] px-3 py-2 border transition-colors ${
+                      isActive ? "text-white border-transparent" : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
                     }`}
-                    lang="ml"
+                    style={isActive ? { backgroundColor: color, borderColor: color } : undefined}
+                    lang={lang}
                   >
-                    {t(strings.common.all)}
+                    {!isActive && <span className="w-2.5 h-2.5 rounded-[2px] flex-shrink-0" style={{ background: color }} />}
+                    {t(strings.verdict[key])}
                   </Link>
-                  {(outlets ?? []).map((outlet) => (
-                    <Link
-                      key={outlet.id}
-                      href={buildUrl({
-                        outlet: outlet.slug,
-                        cursor: undefined,
-                      })}
-                      className={`block rounded px-2 py-1 font-manjari text-sm ${
-                        selectedOutlet === outlet.slug
-                          ? "bg-teal-light font-medium text-teal"
-                          : "text-navy hover:bg-bg"
-                      }`}
-                    >
-                      {outlet.name}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-
-              {/* Sort */}
-              <div>
-                <h3
-                  className="mb-2 font-manjari text-xs font-semibold uppercase tracking-wide text-slate"
-                  lang="ml"
-                >
-                  {t(strings.claimsPage.sortFilter)}
-                </h3>
-                <div className="space-y-1.5">
-                  {sortOptions.map((opt) => (
-                    <Link
-                      key={opt.value}
-                      href={buildUrl({ sort: opt.value, cursor: undefined })}
-                      className={`block rounded px-2 py-1 font-manjari text-sm ${
-                        sort === opt.value
-                          ? "bg-teal-light font-medium text-teal"
-                          : "text-navy hover:bg-bg"
-                      }`}
-                      lang="ml"
-                    >
-                      {opt.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
+                );
+              })}
             </div>
-          </aside>
+          </div>
 
-          {/* Results */}
-          <div className="flex-1 min-w-0">
-            {selectedStatuses.includes("pending") &&
-              selectedStatuses.length === 1 && (
-                <div className="mb-4 rounded-lg border border-border bg-teal-light px-4 py-3">
-                  <p className="font-manjari text-sm text-teal" lang="ml">
-                    {t(strings.claimsPage.pendingNotice)}
-                  </p>
-                </div>
-              )}
+          {/* Outlet Filter */}
+          <div>
+            <h3 className="font-manjari text-[11px] font-bold tracking-[0.1em] uppercase text-[#8794AD] mb-3">
+              {t(strings.claimsPage.outletFilter)}
+            </h3>
+            <div className="flex flex-col gap-2">
+              <Link
+                href={buildUrl({ outlet: undefined, cursor: undefined })}
+                className={`inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-3 py-2 border transition-colors ${
+                  !selectedOutlet ? "bg-navy text-white border-navy" : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+                }`}
+                lang={lang}
+              >
+                {t(strings.common.all)}
+              </Link>
+              {(outlets ?? []).map((outlet) => (
+                <Link
+                  key={outlet.id}
+                  href={buildUrl({ outlet: outlet.slug, cursor: undefined })}
+                  className={`inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-3 py-2 border transition-colors ${
+                    selectedOutlet === outlet.slug ? "bg-navy text-white border-navy" : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+                  }`}
+                >
+                  {outlet.name}
+                </Link>
+              ))}
+            </div>
+          </div>
 
-            {displayClaims.length === 0 ? (
-              <div className="rounded-lg border border-border bg-white px-6 py-16 text-center">
-                <p className="font-manjari text-slate" lang="ml">
-                  {t(strings.claimsPage.noResults)}
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="mb-4 font-manjari text-sm text-slate" lang="ml">
-                  {displayClaims.length}{" "}
-                  {displayClaims.length === 1
-                    ? t(strings.claimsPage.resultSingular)
-                    : t(strings.claimsPage.resultPlural)}
-                  {hasMore ? ` ${t(strings.claimsPage.hasMore)}` : ""}
-                </p>
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  {displayClaims.map((claim) => (
+          {/* Sort Filter */}
+          <div>
+            <h3 className="font-manjari text-[11px] font-bold tracking-[0.1em] uppercase text-[#8794AD] mb-3">
+              {t(strings.claimsPage.sortFilter)}
+            </h3>
+            <div className="flex flex-col gap-2">
+              {(["newest", "oldest", "updated"] as const).map((s) => (
+                <Link
+                  key={s}
+                  href={buildUrl({ sort: s, cursor: undefined })}
+                  className={`inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-3 py-2 border transition-colors ${
+                    sort === s ? "bg-navy text-white border-navy" : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+                  }`}
+                  lang={lang}
+                >
+                  {sortLabels[s]}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+        </div>
+
+        {/* ── RIGHT PANE: RESULTS ── */}
+        <div className="flex-1 min-w-0">
+          {displayClaims.length === 0 ? (
+            <div className="rounded-[10px] border border-[#D1D9E6] bg-white px-6 py-16 text-center">
+              <p className="font-manjari text-[#8794AD]" lang={lang}>
+                {t(strings.claimsPage.noResults)}
+              </p>
+              <Link
+                href="/claims"
+                className="mt-3 inline-block font-manjari text-sm font-semibold text-teal hover:underline"
+                lang={lang}
+              >
+                {t(strings.common.all)} →
+              </Link>
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-[18px]">
+                {displayClaims.map((claim) => {
+                  const raw = claim as Claim & {
+                    community_notes?: { id: string }[];
+                    headline_claims?: { headline: { id: string; headline_text: string; image_url: string | null; url_status: import("@/types").UrlStatus } }[];
+                  };
+                  const firstHeadline = raw.headline_claims?.[0]?.headline ?? null;
+                  return (
                     <ClaimCard
                       key={claim.id}
                       claim={claim}
-                      noteCount={
-                        Array.isArray(
-                          (claim as Claim & { community_notes?: { id: string }[] }).community_notes
-                        )
-                          ? ((claim as Claim & { community_notes?: { id: string }[] }).community_notes ?? []).length
-                          : 0
-                      }
+                      noteCount={Array.isArray(raw.community_notes) ? raw.community_notes.length : 0}
+                      linkedHeadline={firstHeadline}
                     />
-                  ))}
-                </div>
+                  );
+                })}
+              </div>
 
-                {hasMore && nextCursor && (
-                  <div className="mt-8 text-center">
-                    <Link
-                      href={buildUrl({ cursor: nextCursor })}
-                      className="inline-block rounded-full border border-teal px-6 py-2.5 font-manjari text-sm font-medium text-teal transition-colors hover:bg-teal hover:text-white"
-                      lang="ml"
-                    >
-                      {t(strings.common.loadMore)}
-                    </Link>
-                  </div>
-                )}
-              </>
-            )}
-          </div>
+              {hasMore && nextCursor && (
+                <div className="pt-6 text-center">
+                  <Link
+                    href={buildUrl({ cursor: nextCursor })}
+                    className="inline-flex items-center gap-2 rounded-[8px] border border-[#D1D9E6] bg-white px-6 py-2.5 font-manjari text-[13px] font-semibold text-navy hover:bg-[#F9FAFB] hover:border-[#8794AD] transition-colors"
+                    lang={lang}
+                  >
+                    {t(strings.common.loadMore)}
+                  </Link>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     </div>

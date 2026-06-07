@@ -30,13 +30,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const supabase = createServerSupabaseClient();
   const { data } = await supabase
     .from("headlines")
-    .select("headline_text, outlet:outlets(name)")
+    .select("headline_text, image_url, outlet:outlets(name)")
     .eq("id", params.id)
     .single();
 
   if (!data) return { title: "Not Found" };
+
+  const title = (data.headline_text as string).slice(0, 60);
+  const outletName = (data.outlet as { name?: string } | null)?.name;
+  const description = outletName
+    ? `Archived headline from ${outletName} — tracked on Vasthavam`
+    : "Archived headline — tracked on Vasthavam";
+
   return {
-    title: (data.headline_text as string).slice(0, 60),
+    title,
+    description,
+    openGraph: {
+      title: `${title} — Vasthavam`,
+      description,
+      images: data.image_url
+        ? [{ url: data.image_url, width: 1200, height: 630 }]
+        : [],
+    },
   };
 }
 
@@ -51,6 +66,7 @@ export default async function HeadlinePage({ params, searchParams }: Props) {
       headline_claims(claim:claims(*, outlet:outlets(*)))`
     )
     .eq("id", params.id)
+    .eq("is_published", true)
     .single();
 
   if (!data) notFound();

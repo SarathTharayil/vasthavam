@@ -37,6 +37,19 @@ export const strings = {
     headlines: { ml: "തലക്കെട്ടുകൾ", en: "Headlines" },
     outlets: { ml: "മാദ്ധ്യമങ്ങൾ", en: "Outlets" },
     submitHeadline: { ml: "വാർത്തകൾ സമർപ്പിക്കുക", en: "Submit a Headline" },
+    search: { ml: "തിരയുക", en: "Search" },
+  },
+
+  // ----------------------------------------------------------
+  // Search page
+  // ----------------------------------------------------------
+  searchPage: {
+    pageTitle: { ml: "തിരയൽ", en: "Search" },
+    placeholder: { ml: "അവകാശവാദങ്ങൾ, തലക്കെട്ടുകൾ തിരയുക…", en: "Search claims and headlines…" },
+    noResults: { ml: "ഒന്നും കണ്ടെത്തിയില്ല", en: "No results found" },
+    claimsSection: { ml: "അവകാശവാദങ്ങൾ", en: "Claims" },
+    headlinesSection: { ml: "തലക്കെട്ടുകൾ", en: "Headlines" },
+    tryAnother: { ml: "മറ്റൊരു വാക്ക് ശ്രമിക്കൂ", en: "Try a different search term" },
   },
 
   // ----------------------------------------------------------
@@ -163,22 +176,28 @@ export const strings = {
   // ----------------------------------------------------------
   home: {
     heroHeading: {
-      ml: "വസ്തുതകൾ പരിശോധിക്കാം കുപ്രചാരങ്ങൾ തടയാം",
+      ml: "കേരളത്തിന്റെ വസ്തുത-പരിശോധന രേഖ",
       en: "Kerala's fact-checking record.",
     },
     heroSubtext: {
-      ml: "വാർത്തകൾ ശേഖരിക്കുന്നു. അവകാശവാദങ്ങൾ പരിശോധിക്കുന്നു. വ്യാജവാർത്തകളും കുപ്രചാരങ്ങളും സുതാര്യമായി നേരിടുന്നു.",
-      en: "Archiving headlines. Checking claims. Holding power to account.",
+      ml: "കേരളത്തിലെ വാർത്താ മാദ്ധ്യമങ്ങൾ പ്രസിദ്ധീകരിച്ചത് — പ്രസിദ്ധീകരിച്ചതുപോലെ ആർക്കൈവ് ചെയ്തു. എല്ലാ അവകാശവാദവും ഉറവിടത്തോടെ. ഒരു തിരുത്തലും ഒഴിവാക്കില്ല.",
+      en: "An independent, citable archive of what Kerala's news outlets published — and whether it held up. Every claim traced to source. Every correction logged.",
     },
+    liveRecord: { ml: "ലൈവ് റെക്കോർഡ്", en: "Live record" },
+    browseCta: { ml: "രേഖ ബ്രൗസ് ചെയ്യൂ", en: "Browse the record" },
+    howWeVerifyCta: { ml: "ഞങ്ങൾ എങ്ങനെ പരിശോധിക്കുന്നു", en: "How we verify" },
+    theRecord: { ml: "രേഖ", en: "The record" },
+    headlineArchiveEyebrow: { ml: "തലക്കെട്ട് ആർക്കൈവ്", en: "Headline archive" },
+    capturedAsPublished: { ml: "പ്രസിദ്ധീകരിച്ചതുപോലെ", en: "Captured as published" },
     submitCta: { ml: "വാർത്ത/വാദം സമർപ്പിക്കുക →", en: "Submit a headline →" },
-    statHeadlines: { ml: "വാർത്തകളുടെ ശേഖരം", en: "headlines archived" },
-    statClaims: { ml: "അവകാശവാദങ്ങൾ പരിശോധിച്ചത്", en: "claims checked" },
-    statOutlets: { ml: "പരിശോധിച്ച മാധ്യമങ്ങൾ", en: "outlets tracked" },
-    recentClaimsHeading: { ml: "അടുത്തിടെ പരിശോധിച്ചത്", en: "Recently fact-checked" },
+    statHeadlines: { ml: "വാർത്തകൾ ആർക്കൈവ് ചെയ്തത്", en: "Headlines archived" },
+    statClaims: { ml: "അവകാശവാദങ്ങൾ പരിശോധിച്ചത്", en: "Claims fact-checked" },
+    statOutlets: { ml: "മാദ്ധ്യമങ്ങൾ ട്രാക്ക് ചെയ്തത്", en: "Outlets tracked" },
+    recentClaimsHeading: { ml: "അടുത്തിടെ പരിശോധിച്ച അവകാശവാദങ്ങൾ", en: "Recently checked claims" },
     viewAllClaims: { ml: "എല്ലാ അവകാശവാദങ്ങളും →", en: "View all claims →" },
     noClaimsYet: { ml: "ഇതുവരെ അവകാശവാദങ്ങൾ ഇല്ല.", en: "No claims yet." },
-    recentHeadlinesHeading: { ml: "അടുത്തിടെ ആർക്കൈവ് ചെയ്തത്", en: "Recently archived" },
-    viewAllHeadlines: { ml: "എല്ലാ തലക്കെട്ടുകളും →", en: "View all headlines →" },
+    recentHeadlinesHeading: { ml: "പ്രസിദ്ധീകരിച്ചതുപോലെ", en: "Captured as published" },
+    viewAllHeadlines: { ml: "ആർക്കൈവ് തുറക്കുക →", en: "Open archive →" },
     noHeadlinesYet: { ml: "ഇതുവരെ തലക്കെട്ടുകൾ ഇല്ല.", en: "No headlines yet." },
     howItWorksHeading: { ml: "എങ്ങനെ പ്രവർത്തിക്കുന്നു", en: "How it works" },
     step1Title: { ml: "കാണുന്നു", en: "See" },
@@ -422,6 +441,22 @@ export const strings = {
     noHeadlines: { ml: "ഇതുവരെ തലക്കെട്ടുകൾ ഇല്ല.", en: "No headlines yet." },
     noClaims: { ml: "ഇതുവരെ അവകാശവാദങ്ങൾ ഇല്ല.", en: "No claims yet." },
     founded: { ml: "സ്ഥാപിതം", en: "Founded" },
+    scorecardTotal: { ml: "അവകാശവാദങ്ങൾ", en: "Claims checked" },
+    scorecardTrue: { ml: "സത്യം", en: "Rated true" },
+    scorecardFalse: { ml: "തെറ്റ്", en: "Rated false" },
+    scorecardMisleading: { ml: "തെറ്റിദ്ധരിപ്പിക്കൽ", en: "Misleading" },
+    scorecardUnproven: { ml: "അനിശ്ചിതം", en: "Unproven" },
+    verdictDistribution: { ml: "വിധി വിതരണം", en: "Verdict distribution" },
+    checks: { ml: "പരിശോധനകൾ", en: "checks" },
+    fromThisOutlet: { ml: "ഈ മാദ്ധ്യമത്തിൽ നിന്ന്", en: "From this outlet" },
+    archivedHeadlinesTitle: { ml: "ആർക്കൈവ് ചെയ്ത തലക്കെട്ടുകൾ", en: "Archived headlines" },
+    connectionsTitle: { ml: "രാഷ്ട്രീയ ബന്ധം", en: "Political connections" },
+    connectionsSubtitle: { ml: "വെളിപ്പെടുത്തിയ ഘടിപ്പിക്കൽ & ഫണ്ടിംഗ്", en: "Disclosed affiliations & funding links" },
+    ownershipSubtitle: { ml: "പൊതു രേഖകൾ ഉറപ്പ്", en: "Verified against public records" },
+    disclaimerText: {
+      ml: "ഇവിടെ കാണിക്കുന്ന ബന്ധങ്ങൾ പൊതു ഫൈലിംഗുകളിൽ നിന്നുള്ളതാണ്, എഡിറ്റോറിയൽ നിർണ്ണയമല്ല. ഒരു ഫണ്ടിംഗ് അല്ലെങ്കിൽ രാഷ്ട്രീയ ലിങ്ക് ബയസ് സൂചിപ്പിക്കുന്നില്ല — ഇത് വായനക്കാർക്ക് സന്ദർഭം നൽകുകയാണ്. മാദ്ധ്യമങ്ങൾക്ക് വസ്തുതാ തെറ്റുകൾ contact@vasthavam.in-ൽ അറിയിക്കാം.",
+      en: "Connections shown are drawn from public filings and official disclosures, not editorial judgement. A funding or political link does not by itself indicate bias — it is context for readers. Outlets may request corrections to factual errors via the contact page.",
+    },
   },
 
   // ----------------------------------------------------------

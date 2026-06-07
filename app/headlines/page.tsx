@@ -33,7 +33,8 @@ export default async function HeadlinesPage({
 
   let query = supabase
     .from("headlines")
-    .select("*, outlet:outlets(id, name, slug, outlet_type)");
+    .select("*, outlet:outlets(id, name, slug, outlet_type)")
+    .eq("is_published", true);
 
   if (selectedOutlet) {
     const outlet = (outlets ?? []).find((o) => o.slug === selectedOutlet);
@@ -41,109 +42,107 @@ export default async function HeadlinesPage({
   }
 
   const cursor = searchParams.cursor ? decodeCursor(searchParams.cursor) : null;
-  if (cursor) {
-    query = query.lt("created_at", cursor.createdAt);
-  }
+  if (cursor) query = query.lt("created_at", cursor.createdAt);
 
-  const { data: headlines } = await query
+  const { data: headlines, count: totalCount } = await query
     .order("created_at", { ascending: false })
     .limit(PAGE_SIZE + 1);
 
   const hasMore = (headlines?.length ?? 0) > PAGE_SIZE;
-  const displayHeadlines = ((headlines ?? []) as unknown as Headline[]).slice(
-    0,
-    PAGE_SIZE
-  );
+  const displayHeadlines = ((headlines ?? []) as unknown as Headline[]).slice(0, PAGE_SIZE);
 
   const lastHeadline = displayHeadlines[displayHeadlines.length - 1];
   const nextCursor =
     hasMore && lastHeadline
       ? Buffer.from(
-          JSON.stringify({
-            createdAt: lastHeadline.created_at,
-            id: lastHeadline.id,
-          })
+          JSON.stringify({ createdAt: lastHeadline.created_at, id: lastHeadline.id })
         ).toString("base64")
       : null;
 
   function buildUrl(params: Record<string, string | undefined>) {
     const p = new URLSearchParams();
-    const merged = {
-      outlet: selectedOutlet || undefined,
-      ...params,
-    };
-    Object.entries(merged).forEach(([k, v]) => {
-      if (v) p.set(k, v);
-    });
+    const merged = { outlet: selectedOutlet || undefined, ...params };
+    Object.entries(merged).forEach(([k, v]) => { if (v) p.set(k, v); });
     const qs = p.toString();
     return `/headlines${qs ? `?${qs}` : ""}`;
   }
 
   return (
-    <div className="min-h-screen bg-minimal-bg text-minimal-text">
-      <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-        <div className="mb-6 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <h1
-            className="font-manjari text-3xl font-bold text-minimal-text sm:text-4xl"
-            lang="ml"
-          >
-            {t(strings.headlinesPage.pageTitle)}
-          </h1>
-          <Link
-            href="/submit"
-            className="rounded-md bg-minimal-primary px-4 py-2 font-manjari text-sm font-bold text-white transition-opacity hover:opacity-90"
-            lang="ml"
-          >
-            {t(strings.headlinesPage.addButton)}
-          </Link>
-        </div>
-
-        {/* Outlet filter */}
-        <div className="mb-8 -mx-4 flex overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0 gap-2 scrollbar-hide">
-          <Link
-            href={buildUrl({ outlet: undefined, cursor: undefined })}
-            className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 font-manjari text-sm font-bold transition-colors ${
-              !selectedOutlet
-                ? "bg-minimal-text text-white"
-                : "bg-white text-minimal-muted border border-minimal-border hover:bg-minimal-bg hover:text-minimal-text"
-            }`}
-            lang="ml"
-          >
-            {t(strings.common.all)}
-          </Link>
-          {(outlets ?? []).map((outlet) => (
-            <Link
-              key={outlet.id}
-              href={buildUrl({ outlet: outlet.slug, cursor: undefined })}
-              className={`whitespace-nowrap shrink-0 rounded-md px-3 py-1.5 font-manjari text-sm font-bold transition-colors ${
-                selectedOutlet === outlet.slug
-                  ? "bg-minimal-text text-white"
-                  : "bg-white text-minimal-muted border border-minimal-border hover:bg-minimal-bg hover:text-minimal-text"
-              }`}
+    <div className="min-h-screen bg-[#F9FAFB]">
+      {/* ── PAGE HEADER ── */}
+      <div className="border-b border-[#D1D9E6] bg-white">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-5">
+          <div className="flex items-center justify-between gap-4">
+            <h1
+              className="font-manjari font-bold text-[22px] sm:text-[26px] tracking-[-0.01em] text-navy"
+              lang={lang}
             >
-              {outlet.name}
+              {t(strings.headlinesPage.pageTitle)}
+            </h1>
+            <Link
+              href="/submit"
+              className="inline-flex items-center gap-2 bg-teal hover:bg-teal-dark text-white font-manjari font-semibold text-[13px] px-4 py-2 rounded-[8px] transition-colors whitespace-nowrap"
+              lang={lang}
+            >
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+              {t(strings.headlinesPage.addButton)}
             </Link>
-          ))}
+          </div>
         </div>
+      </div>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        {/* ── OUTLET FILTER PILLS ── */}
+        {(outlets ?? []).length > 0 && (
+          <div className="flex overflow-x-auto scrollbar-hide gap-2 mb-7 pb-0.5 sm:flex-wrap">
+            <Link
+              href={buildUrl({ outlet: undefined, cursor: undefined })}
+              className={`flex-shrink-0 inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-[14px] py-2 border transition-colors whitespace-nowrap ${
+                !selectedOutlet
+                  ? "bg-navy text-white border-navy"
+                  : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+              }`}
+              lang={lang}
+            >
+              {t(strings.common.all)}
+            </Link>
+            {(outlets ?? []).map((outlet) => (
+              <Link
+                key={outlet.id}
+                href={buildUrl({ outlet: outlet.slug, cursor: undefined })}
+                className={`flex-shrink-0 inline-flex items-center font-manjari text-[13px] font-semibold rounded-[8px] px-[14px] py-2 border transition-colors whitespace-nowrap ${
+                  selectedOutlet === outlet.slug
+                    ? "bg-navy text-white border-navy"
+                    : "bg-white text-[#4A5878] border-[#D1D9E6] hover:border-[#8794AD]"
+                }`}
+              >
+                {outlet.name}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* ── GRID ── */}
         {displayHeadlines.length === 0 ? (
-          <div className="rounded-md border border-minimal-border bg-white px-6 py-16 text-center shadow-sm">
-            <p className="font-manjari text-minimal-muted" lang="ml">
+          <div className="rounded-[10px] border border-[#D1D9E6] bg-white px-6 py-16 text-center">
+            <p className="font-manjari text-[#8794AD]" lang={lang}>
               {t(strings.headlinesPage.noHeadlines)}
             </p>
             <Link
               href="/submit"
-              className="mt-4 inline-block font-manjari text-sm font-bold text-minimal-primary hover:underline"
-              lang="ml"
+              className="mt-4 inline-block font-manjari text-sm font-semibold text-teal hover:underline"
+              lang={lang}
             >
               {t(strings.common.submitFirst)}
             </Link>
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-[18px]">
               {displayHeadlines.map((headline) => (
-                <HeadlineCard key={headline.id} headline={headline} variant="large" />
+                <HeadlineCard key={headline.id} headline={headline} variant="archive" />
               ))}
             </div>
 
@@ -151,8 +150,8 @@ export default async function HeadlinesPage({
               <div className="mt-10 text-center">
                 <Link
                   href={buildUrl({ cursor: nextCursor })}
-                  className="inline-block rounded-md border border-minimal-primary bg-white px-6 py-2.5 font-manjari text-sm font-bold text-minimal-primary shadow-sm transition-colors hover:bg-minimal-primary hover:text-white"
-                  lang="ml"
+                  className="inline-flex items-center gap-2 rounded-[8px] border border-[#D1D9E6] bg-white px-6 py-2.5 font-manjari text-[13px] font-semibold text-navy hover:bg-[#F9FAFB] hover:border-[#8794AD] transition-colors"
+                  lang={lang}
                 >
                   {t(strings.common.loadMore)}
                 </Link>

@@ -145,6 +145,7 @@ export async function POST(req: NextRequest) {
       moderator_notes: moderatorNotes || null,
       submitted_by_ip: ip,
       url_status: "unknown",
+      is_published: false,
     })
     .select("id")
     .single();

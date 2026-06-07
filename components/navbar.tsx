@@ -46,6 +46,15 @@ export function Navbar() {
 
         {/* Submit CTA + lang toggle */}
         <div className="flex items-center gap-3">
+          <Link
+            href="/search"
+            className="p-1.5 rounded-[6px] text-minimal-muted hover:text-minimal-text hover:bg-minimal-bg transition-colors"
+            aria-label="Search"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+          </Link>
           <LangToggle />
           <Link
             href="/submit"

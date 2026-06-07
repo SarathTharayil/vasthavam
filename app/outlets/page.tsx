@@ -19,7 +19,7 @@ export default async function OutletsPage() {
     .from("outlets")
     .select("*")
     .eq("is_active", true)
-    .order("name");
+    .order("created_at", { ascending: false });
 
   // Get headline counts per outlet
   const { data: headlineCounts } = await supabase

@@ -16,14 +16,65 @@ const urlStatusConfig = {
 
 interface HeadlineCardProps {
   headline: Headline;
-  variant?: "compact" | "large";
+  variant?: "compact" | "large" | "archive";
 }
+
+const urlStatusColors = {
+  live: "#1A6B3C",
+  deleted: "#B82B2B",
+  edited: "#C4862A",
+  unknown: "#6B7280",
+};
 
 export function HeadlineCard({ headline, variant = "compact" }: HeadlineCardProps) {
   const lang = useLang();
   const t = (s: { ml: string; en: string }) => s[lang];
   const statusConfig = urlStatusConfig[headline.url_status];
   const isLarge = variant === "large";
+  const isArchive = variant === "archive";
+
+  if (isArchive) {
+    const statusColor = urlStatusColors[headline.url_status];
+    return (
+      <Link
+        href={`/headlines/${headline.id}`}
+        className="group flex flex-col overflow-hidden rounded-[10px] border border-[#D1D9E6] bg-white shadow-[0_1px_2px_rgba(27,42,74,0.04)] transition-all hover:border-[#8794AD] hover:shadow-[0_8px_28px_rgba(27,42,74,0.10)] hover:-translate-y-0.5"
+      >
+        <div className="relative w-full border-b border-[#E4E9F0]" style={{ aspectRatio: "16/10" }}>
+          <Image
+            src={headline.image_url}
+            alt={headline.headline_text}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 50vw, 25vw"
+          />
+        </div>
+        <div className="flex flex-col gap-[9px] p-[15px_16px_17px] flex-1">
+          <p className="font-manjari text-[15.5px] font-semibold leading-[1.3] text-navy line-clamp-3">
+            {headline.headline_text}
+          </p>
+          <div className="flex items-center gap-[7px] font-manjari text-[11.5px] text-[#8794AD] mt-auto flex-wrap">
+            <span className="inline-flex items-center gap-1.5 font-semibold" style={{ color: statusColor }}>
+              <span className="w-[7px] h-[7px] rounded-[2px]" style={{ background: statusColor }} />
+              {t(strings.urlStatus[statusConfig.labelKey])}
+            </span>
+            {headline.outlet && (
+              <>
+                <span className="w-[3px] h-[3px] rounded-full bg-[#8794AD]" />
+                <span>{headline.outlet.name}</span>
+              </>
+            )}
+            {headline.approximate_date && (
+              <>
+                <span className="w-[3px] h-[3px] rounded-full bg-[#8794AD]" />
+                <span>{formatDateShort(headline.approximate_date)}</span>
+              </>
+            )}
+          </div>
+        </div>
+      </Link>
+    );
+  }
 
   if (isLarge) {
     return (
